@@ -53,6 +53,20 @@ class FakeClient:
         self.memory.forgotten_space = name
 
 
+class IsolatedFakeClient:
+    def __init__(self) -> None:
+        self.spaces = {
+            "case_CASE-7F2": FakeMemory(),
+            "case_CASE-OTHER": FakeMemory(),
+        }
+
+    def space(self, name: str) -> FakeMemory:
+        return self.spaces[name]
+
+    def forget_space(self, name: str) -> None:
+        self.spaces[name].forgotten_space = name
+
+
 def demo_case() -> CaseRecord:
     return CaseRecord(
         case_id="CASE-7F2",
@@ -116,6 +130,33 @@ def test_checkpoint_requires_operator_confirmation_and_consent() -> None:
         except ValueError:
             continue
         raise AssertionError(f"{field} must be required")
+
+
+def test_case_briefings_are_isolated_by_authorized_case_id() -> None:
+    client = IsolatedFakeClient()
+    client.spaces["case_CASE-7F2"].notes = "first synthetic case"
+    client.spaces["case_CASE-OTHER"].notes = "second synthetic case"
+    other_case = demo_case().model_copy(update={"case_id": "CASE-OTHER"})
+    service = GeniffyMemoryService(client)  # type: ignore[arg-type]
+
+    first_notes, _ = service.briefing(demo_case(), "resume")
+    second_notes, _ = service.briefing(other_case, "resume")
+
+    assert first_notes == "first synthetic case"
+    assert second_notes == "second synthetic case"
+
+
+def test_correction_and_forget_use_the_case_memory() -> None:
+    client = FakeClient()
+    service = GeniffyMemoryService(client)  # type: ignore[arg-type]
+
+    briefing = service.correct_checkpoint(demo_case(), 42, checkpoint())
+    assert briefing == EMPTY_BRIEFING
+    assert client.memory.corrected is not None
+    assert client.memory.corrected[0] == 42
+
+    service.forget_case(demo_case())
+    assert client.memory.forgotten_space == "case_CASE-7F2"
 
 
 def test_unknown_case_is_rejected_before_memory_service_is_used() -> None:
