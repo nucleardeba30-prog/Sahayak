@@ -1,0 +1,44 @@
+[
+  {
+    "case_id": "CASE-7F2",
+    "synthetic": true,
+    "program_area": "student_support",
+    "workflow_stage": "document_review",
+    "fields": {
+      "district": "Howrah",
+      "declared_residence_state": "West Bengal",
+      "document_residence_state": "Demo State",
+      "residence_state": null,
+      "course_level": "UG",
+      "qualifying_marks_percent": 68,
+      "qualifying_exam_year": "2025",
+      "annual_family_income_inr": 200000,
+      "post_matric_study": true,
+      "social_category": null,
+      "nsp_otr_complete": null
+    },
+    "documents": {
+      "domicile_proof": "missing",
+      "madhyamik_marksheet": "present",
+      "latest_qualifying_marksheet": "present",
+      "admission_receipt": "present",
+      "family_income_certificate": "present",
+      "bank_passbook": "present",
+      "caste_certificate": "not_checked",
+      "income_certificate": "present",
+      "aadhaar_proof": "not_checked",
+      "aadhaar_seeded_bank_account": "not_checked",
+      "active_mobile_number": "not_checked",
+      "admission_proof": "not_checked",
+      "tribe_certificate": "not_checked",
+      "nsp_otr": "not_checked",
+      "active_bank_account": "not_checked"
+    },
+    "review_flags": [
+      {
+        "type": "field_mismatch",
+        "status": "operator_review_required"
+      }
+    ]
+  }
+]

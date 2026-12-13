@@ -1,0 +1,85 @@
+class ApiError extends Error {
+  constructor(message, status, requestId = null) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.requestId = requestId;
+  }
+}
+
+async function request(path, options = {}) {
+  const response = await fetch(path, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+
+  let payload;
+  try {
+    payload = await response.json();
+  } catch {
+    throw new ApiError(
+      "The backend returned a response that was not valid JSON.",
+      response.status,
+      response.headers.get("X-Request-ID"),
+    );
+  }
+
+  if (!response.ok) {
+    throw new ApiError(
+      payload.detail || `The request failed (${response.status}).`,
+      response.status,
+      payload.request_id || response.headers.get("X-Request-ID"),
+    );
+  }
+  return payload;
+}
+
+export function getCases() {
+  return request("/api/cases");
+}
+
+export function getCase(caseId) {
+  return request(`/api/cases/${encodeURIComponent(caseId)}`);
+}
+
+export function getSchemeMatches(caseId) {
+  return request(`/api/cases/${encodeURIComponent(caseId)}/scheme-matches`);
+}
+
+export function getBriefing(caseId, cue) {
+  return request(`/api/cases/${encodeURIComponent(caseId)}/memory/briefing`, {
+    method: "POST",
+    body: JSON.stringify({ cue }),
+  });
+}
+
+export function getMemories(caseId) {
+  return request(`/api/cases/${encodeURIComponent(caseId)}/memory`);
+}
+
+export function saveCheckpoint(caseId, checkpoint) {
+  return request(`/api/cases/${encodeURIComponent(caseId)}/memory/checkpoint`, {
+    method: "POST",
+    body: JSON.stringify(checkpoint),
+  });
+}
+
+export function correctCheckpoint(caseId, memoryId, checkpoint) {
+  return request(
+    `/api/cases/${encodeURIComponent(caseId)}/memory/${encodeURIComponent(memoryId)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(checkpoint),
+    },
+  );
+}
+
+export function forgetCaseMemory(caseId) {
+  return request(`/api/cases/${encodeURIComponent(caseId)}/memory`, {
+    method: "DELETE",
+    body: JSON.stringify({ confirm_forget: true }),
+  });
+}

@@ -1,0 +1,145 @@
+[
+  {
+    "id": "svmcm_ug",
+    "name": "Swami Vivekananda Merit-cum-Means Scholarship - Undergraduate",
+    "district_scope": "Howrah, West Bengal",
+    "source_url": "https://svmcm.wb.gov.in/page/about.php",
+    "documents_source_url": "https://svmcm.wb.gov.in/page/application_procedure.php",
+    "current_cycle_source_url": "https://svmcm.wb.gov.in/page/application_procedure.php",
+    "checked_on": "2026-12-13",
+    "version": "2025 application-cycle guidance; official pages checked 2026-12-13",
+    "required_documents": [
+      "madhyamik_marksheet",
+      "latest_qualifying_marksheet",
+      "admission_receipt",
+      "family_income_certificate",
+      "domicile_proof",
+      "bank_passbook"
+    ],
+    "conditions": [
+      {
+        "field": "residence_state",
+        "operator": "eq",
+        "value": "West Bengal",
+        "label": "Applicant must meet the West Bengal domicile requirement"
+      },
+      {
+        "field": "course_level",
+        "operator": "eq",
+        "value": "UG",
+        "label": "Rule applies to undergraduate applicants"
+      },
+      {
+        "field": "qualifying_marks_percent",
+        "operator": "gte",
+        "value": 60,
+        "label": "At least 60% in the applicable qualifying examination"
+      },
+      {
+        "field": "qualifying_exam_year",
+        "operator": "in",
+        "value": ["2025", "2024", "2023", "2022", "2021"],
+        "label": "Qualifying exam year must be one listed in the 2025 cycle guidance"
+      },
+      {
+        "field": "annual_family_income_inr",
+        "operator": "lte",
+        "value": 250000,
+        "label": "Annual family income ceiling is INR 250,000"
+      }
+    ]
+  },
+  {
+    "id": "oasis_pms_sc",
+    "name": "OASIS Post-Matric Scholarship - Scheduled Caste",
+    "district_scope": "Howrah, West Bengal",
+    "source_url": "https://oasis.wb.gov.in/web/pdf/Post%20Matric%20for%20SCs.pdf",
+    "documents_source_url": "https://oasis.wb.gov.in/web/pdf/OASIS_USERMANUAL_FINAL_RECENT.pdf",
+    "current_cycle_source_url": "https://oasis.wb.gov.in/",
+    "checked_on": "2026-12-13",
+    "version": "2026-27 OASIS portal cycle; PMS-SC overview checked 2026-12-13",
+    "required_documents": [
+      "caste_certificate",
+      "income_certificate",
+      "aadhaar_proof",
+      "aadhaar_seeded_bank_account",
+      "active_mobile_number",
+      "admission_proof"
+    ],
+    "conditions": [
+      {
+        "field": "residence_state",
+        "operator": "eq",
+        "value": "West Bengal",
+        "label": "OASIS applicant must be a West Bengal resident"
+      },
+      {
+        "field": "social_category",
+        "operator": "eq",
+        "value": "SC",
+        "label": "Applicant must belong to the Scheduled Caste category"
+      },
+      {
+        "field": "post_matric_study",
+        "operator": "eq",
+        "value": true,
+        "label": "Study must be post-matric in a recognized institution"
+      },
+      {
+        "field": "annual_family_income_inr",
+        "operator": "lte",
+        "value": 250000,
+        "label": "Annual family income ceiling is INR 250,000"
+      }
+    ]
+  },
+  {
+    "id": "oasis_pms_st",
+    "name": "OASIS Post-Matric Scholarship - Scheduled Tribe",
+    "district_scope": "Howrah, West Bengal",
+    "source_url": "https://tribal.nic.in/Scholarship.aspx",
+    "documents_source_url": "https://oasis.wb.gov.in/web/pdf/OASIS_USERMANUAL_FINAL_RECENT.pdf",
+    "current_cycle_source_url": "https://oasis.wb.gov.in/",
+    "checked_on": "2026-12-13",
+    "version": "Ministry scheme description and 2026-27 OASIS portal notices checked 2026-12-13",
+    "required_documents": [
+      "tribe_certificate",
+      "income_certificate",
+      "nsp_otr",
+      "active_bank_account",
+      "admission_proof"
+    ],
+    "conditions": [
+      {
+        "field": "residence_state",
+        "operator": "eq",
+        "value": "West Bengal",
+        "label": "Applicant must meet the West Bengal OASIS domicile requirement"
+      },
+      {
+        "field": "social_category",
+        "operator": "eq",
+        "value": "ST",
+        "label": "Applicant must belong to the Scheduled Tribe category"
+      },
+      {
+        "field": "post_matric_study",
+        "operator": "eq",
+        "value": true,
+        "label": "Course must be recognized and at matriculation/class X level or above"
+      },
+      {
+        "field": "annual_family_income_inr",
+        "operator": "lte",
+        "value": 250000,
+        "label": "Annual parental income ceiling is INR 250,000"
+      },
+      {
+        "field": "nsp_otr_complete",
+        "operator": "eq",
+        "value": true,
+        "label": "Current OASIS notice requires ST applicants to generate NSP OTR"
+      }
+    ]
+  }
+]
