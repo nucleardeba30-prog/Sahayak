@@ -8,6 +8,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.api.routes.assistant import router as assistant_router
 from app.api.routes.cases import router as cases_router
 from app.api.routes.preview import router as preview_router
 from app.api.routes.workflow import router as workflow_router
@@ -23,6 +24,7 @@ app = FastAPI(
 app.include_router(cases_router)
 app.include_router(preview_router)
 app.include_router(workflow_router)
+app.include_router(assistant_router)
 
 
 @app.get("/health", tags=["health"])

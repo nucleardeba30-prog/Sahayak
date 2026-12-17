@@ -4,14 +4,17 @@ import {
   getBriefing,
   getCase,
   getCases,
+  getAssistantSchemes,
   getMemories,
   getSchemeMatches,
+  askAssistant,
   previewProfile,
   saveCheckpoint,
 } from "./api/client.js";
 import { renderCaseList } from "./pages/cases.js";
 import { renderCaseReview, renderSchemeMatches } from "./pages/review.js";
 import { renderProfileWizard } from "./pages/profile.js";
+import { renderAssistant } from "./pages/assistant.js";
 import { renderBriefing, renderMemoryList } from "./pages/resume.js";
 
 const app = document.querySelector("#app");
@@ -26,6 +29,9 @@ app.innerHTML = `
       <h1>Prepare a case.<br /><span>Discover schemes you're eligible for.</span></h1>
       <p class="profile-completeness"><strong>Your profile is 80% complete</strong></p>
       <p>Rules screen. An operator reviews. Geniffy carries only confirmed progress forward.</p>
+    </section>
+    <section class="panel assistant-panel">
+      <div id="assistant"></div>
     </section>
     <div id="status" class="status-banner" role="status" aria-live="polite"></div>
     <section class="panel profile-panel">
@@ -123,6 +129,7 @@ const forgetConfirmation = document.querySelector("#confirm-forget");
 let activeCaseId = null;
 let selectedMemoryId = null;
 let memoryAvailable = false;
+let latestProfilePayload = null;
 
 const documentTypes = [
   ["domicile_proof", "Domicile proof"],
@@ -253,6 +260,7 @@ async function loadSchemeResults() {
 async function submitProfilePreview(payload) {
   try {
     const response = await previewProfile(payload);
+    latestProfilePayload = payload;
     renderSchemeMatches(profileResults, response);
     setStatus("Temporary profile preview complete. Verify the official source before acting.", "success");
   } catch (error) {
@@ -404,4 +412,9 @@ renderDocumentOptions("documents-missing", "documents_missing");
 renderActionOptions();
 setMemoryControlsEnabled(false);
 renderProfileWizard(document.querySelector("#profile-wizard"), submitProfilePreview);
+renderAssistant(document.querySelector("#assistant"), {
+  getSchemes: getAssistantSchemes,
+  ask: askAssistant,
+  getProfile: () => latestProfilePayload,
+});
 refreshCases();

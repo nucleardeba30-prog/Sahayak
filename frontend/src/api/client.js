@@ -56,6 +56,21 @@ export function previewProfile(profile) {
   });
 }
 
+export function getAssistantSchemes() {
+  return request("/api/assistant/schemes");
+}
+
+export function askAssistant(question, schemeId, profile) {
+  return request("/api/assistant/chat", {
+    method: "POST",
+    body: JSON.stringify({
+      question,
+      scheme_id: schemeId,
+      profile,
+    }),
+  });
+}
+
 export function getBriefing(caseId, cue) {
   return request(`/api/cases/${encodeURIComponent(caseId)}/memory/briefing`, {
     method: "POST",

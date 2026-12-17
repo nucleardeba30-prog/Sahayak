@@ -1,5 +1,7 @@
 """Validated case and Geniffy API request/response models."""
 
+from __future__ import annotations
+
 from datetime import date
 from typing import Literal
 
@@ -90,6 +92,37 @@ class SchemeMatch(BaseModel):
 class SchemeMatchesResponse(BaseModel):
     case_id: str
     matches: list[SchemeMatch]
+
+
+class AssistantScheme(BaseModel):
+    id: str
+    name: str
+
+
+class AssistantSchemesResponse(BaseModel):
+    schemes: list[AssistantScheme]
+
+
+class AssistantCitation(BaseModel):
+    label: str
+    url: str
+
+
+class AssistantRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    question: str = Field(min_length=1, max_length=500)
+    scheme_id: str | None = None
+    profile: "ProfilePreviewRequest | None" = None
+
+
+class AssistantResponse(BaseModel):
+    answer: str
+    scheme_id: str | None = None
+    scheme_name: str | None = None
+    citations: list[AssistantCitation] = Field(default_factory=list)
+    needs_profile: bool = False
+    needs_scheme: bool = False
 
 
 class ProfilePreviewRequest(BaseModel):
