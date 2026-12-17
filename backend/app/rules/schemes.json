@@ -6,8 +6,16 @@
     "source_url": "https://svmcm.wb.gov.in/page/about.php",
     "documents_source_url": "https://svmcm.wb.gov.in/page/application_procedure.php",
     "current_cycle_source_url": "https://svmcm.wb.gov.in/page/application_procedure.php",
-    "checked_on": "2026-12-13",
-    "version": "2025 application-cycle guidance; official pages checked 2026-12-13",
+    "application_url": "https://svmcm.wb.gov.in/page/application_procedure.php",
+    "checked_on": "2026-12-17",
+    "version": "2025 application-cycle guidance; official pages checked 2026-12-17",
+    "benefit_summary": "Merit-cum-means support for eligible undergraduate students in West Bengal.",
+    "cycle_status": "unverified",
+    "active_cycle": "2025 application-cycle guidance (not confirmed as current)",
+    "active_from": null,
+    "active_until": null,
+    "next_review_due": "2027-01-31",
+    "reviewer": "Sahayak project review",
     "required_documents": [
       "madhyamik_marksheet",
       "latest_qualifying_marksheet",
@@ -18,34 +26,84 @@
     ],
     "conditions": [
       {
+        "field": "district",
+        "operator": "eq",
+        "value": "Howrah",
+        "label": "The demo profile is in the Howrah district",
+        "source_url": "https://svmcm.wb.gov.in/page/about.php",
+        "source_section": "About Us (Guidelines) - scope",
+        "exceptions": "This demo is limited to Howrah; official state-wide scope needs operator confirmation.",
+        "next_step": "Confirm the district with the applicant."
+      },
+      {
         "field": "residence_state",
         "operator": "eq",
         "value": "West Bengal",
-        "label": "Applicant must meet the West Bengal domicile requirement"
+        "label": "Applicant must meet the West Bengal domicile requirement",
+        "source_url": "https://svmcm.wb.gov.in/page/about.php",
+        "source_section": "About Us (Guidelines) - scope",
+        "exceptions": "Domicile evidence and any conflict require operator review.",
+        "next_step": "Confirm the person's domicile and resolve any evidence conflict."
       },
       {
         "field": "course_level",
         "operator": "eq",
         "value": "UG",
-        "label": "Rule applies to undergraduate applicants"
+        "label": "Rule applies to undergraduate applicants",
+        "source_url": "https://svmcm.wb.gov.in/page/about.php",
+        "source_section": "About Us (Guidelines) - For UG-level",
+        "exceptions": "This catalog entry covers undergraduate applicants only.",
+        "next_step": "Confirm the current study level."
+      },
+      {
+        "field": "qualifying_exam_board",
+        "operator": "in",
+        "value": ["WBCHSE", "Madrasa"],
+        "label": "The qualifying exam board is covered by the UG guidance",
+        "source_url": "https://svmcm.wb.gov.in/page/about.php",
+        "source_section": "About Us (Guidelines) - For UG-level",
+        "exceptions": "Course and board exceptions require official and operator review.",
+        "next_step": "Confirm the qualifying board and any exception."
       },
       {
         "field": "qualifying_marks_percent",
         "operator": "gte",
         "value": 60,
-        "label": "At least 60% in the applicable qualifying examination"
+        "label": "At least 60% in the applicable qualifying examination",
+        "source_url": "https://svmcm.wb.gov.in/page/faq.php",
+        "source_section": "FAQ - What are the criteria to apply",
+        "exceptions": "The official FAQ applies this threshold to School and Undergraduate applicants.",
+        "next_step": "Provide the qualifying marks and confirm which exam applies."
+      },
+      {
+        "field": "no_year_gap",
+        "operator": "eq",
+        "value": true,
+        "label": "The applicant has no year gap in the qualifying sequence",
+        "source_url": "https://svmcm.wb.gov.in/page/faq.php",
+        "source_section": "FAQ - What are the criteria to apply",
+        "exceptions": "Exceptions may require official review.",
+        "next_step": "Confirm whether there was a year gap."
       },
       {
         "field": "qualifying_exam_year",
         "operator": "in",
         "value": ["2025", "2024", "2023", "2022", "2021"],
-        "label": "Qualifying exam year must be one listed in the 2025 cycle guidance"
+        "label": "Qualifying exam year is in the listed 2025-cycle guidance",
+        "source_url": "https://svmcm.wb.gov.in/page/about.php",
+        "source_section": "About Us (Guidelines) - scope",
+        "exceptions": "The official page notes unavoidable-reason exceptions; operator review is required.",
+        "next_step": "Confirm the pass year and any unavoidable-reason exception."
       },
       {
         "field": "annual_family_income_inr",
         "operator": "lte",
         "value": 250000,
-        "label": "Annual family income ceiling is INR 250,000"
+        "label": "Annual family income ceiling is INR 250,000",
+        "source_url": "https://svmcm.wb.gov.in/page/faq.php",
+        "source_section": "FAQ - What are the criteria to apply",
+        "exceptions": "The official FAQ states the income criterion is not applicable for K3.",
+        "next_step": "Provide the approximate annual family income."
       }
     ]
   },
@@ -56,8 +114,16 @@
     "source_url": "https://oasis.wb.gov.in/web/pdf/Post%20Matric%20for%20SCs.pdf",
     "documents_source_url": "https://oasis.wb.gov.in/web/pdf/OASIS_USERMANUAL_FINAL_RECENT.pdf",
     "current_cycle_source_url": "https://oasis.wb.gov.in/",
-    "checked_on": "2026-12-13",
-    "version": "2026-27 OASIS portal cycle; PMS-SC overview checked 2026-12-13",
+    "application_url": "https://oasis.wb.gov.in/",
+    "checked_on": "2026-12-17",
+    "version": "2026-27 OASIS portal cycle; official portal checked 2026-12-17",
+    "benefit_summary": "Post-matric scholarship support for eligible Scheduled Caste students.",
+    "cycle_status": "current",
+    "active_cycle": "2026-27 OASIS portal cycle",
+    "active_from": null,
+    "active_until": null,
+    "next_review_due": "2027-01-31",
+    "reviewer": "Sahayak project review",
     "required_documents": [
       "caste_certificate",
       "income_certificate",
@@ -68,28 +134,64 @@
     ],
     "conditions": [
       {
+        "field": "district",
+        "operator": "eq",
+        "value": "Howrah",
+        "label": "The demo profile is in the Howrah district",
+        "source_url": "https://oasis.wb.gov.in/",
+        "source_section": "OASIS portal - 2026-27 post-matric application",
+        "exceptions": "This demo is limited to Howrah; district-specific handling needs operator review.",
+        "next_step": "Confirm the district with the applicant."
+      },
+      {
         "field": "residence_state",
         "operator": "eq",
         "value": "West Bengal",
-        "label": "OASIS applicant must be a West Bengal resident"
+        "label": "OASIS applicant must be a West Bengal resident",
+        "source_url": "https://oasis.wb.gov.in/web/pdf/Post%20Matric%20for%20SCs.pdf",
+        "source_section": "Post Matric for SCs - eligibility",
+        "exceptions": "Residence evidence and any conflict require operator review.",
+        "next_step": "Confirm the person's residence and resolve any evidence conflict."
       },
       {
         "field": "social_category",
         "operator": "eq",
         "value": "SC",
-        "label": "Applicant must belong to the Scheduled Caste category"
+        "label": "Applicant must belong to the Scheduled Caste category",
+        "source_url": "https://oasis.wb.gov.in/web/pdf/Post%20Matric%20for%20SCs.pdf",
+        "source_section": "Post Matric for SCs - eligibility",
+        "exceptions": "Category must be confirmed by the applicant/operator; do not infer it.",
+        "next_step": "Ask whether the SC category applies."
       },
       {
         "field": "post_matric_study",
         "operator": "eq",
         "value": true,
-        "label": "Study must be post-matric in a recognized institution"
+        "label": "Study must be post-matric",
+        "source_url": "https://oasis.wb.gov.in/web/pdf/Post%20Matric%20for%20SCs.pdf",
+        "source_section": "Post Matric for SCs - eligibility",
+        "exceptions": "Course and institution recognition require operator review.",
+        "next_step": "Confirm the study level."
+      },
+      {
+        "field": "recognized_course",
+        "operator": "eq",
+        "value": true,
+        "label": "The course and institution must be recognized",
+        "source_url": "https://oasis.wb.gov.in/web/pdf/Post%20Matric%20for%20SCs.pdf",
+        "source_section": "Post Matric for SCs - eligibility",
+        "exceptions": "Recognition can require a human check.",
+        "next_step": "Confirm that the course and institution are recognized."
       },
       {
         "field": "annual_family_income_inr",
         "operator": "lte",
         "value": 250000,
-        "label": "Annual family income ceiling is INR 250,000"
+        "label": "Annual family income ceiling is INR 250,000",
+        "source_url": "https://oasis.wb.gov.in/web/pdf/Post%20Matric%20for%20SCs.pdf",
+        "source_section": "Post Matric for SCs - income ceiling",
+        "exceptions": "Official exceptions and current-cycle instructions require review.",
+        "next_step": "Provide the approximate annual family income."
       }
     ]
   },
@@ -100,8 +202,16 @@
     "source_url": "https://tribal.nic.in/Scholarship.aspx",
     "documents_source_url": "https://oasis.wb.gov.in/web/pdf/OASIS_USERMANUAL_FINAL_RECENT.pdf",
     "current_cycle_source_url": "https://oasis.wb.gov.in/",
-    "checked_on": "2026-12-13",
-    "version": "Ministry scheme description and 2026-27 OASIS portal notices checked 2026-12-13",
+    "application_url": "https://oasis.wb.gov.in/",
+    "checked_on": "2026-12-17",
+    "version": "2026-27 OASIS portal cycle; official portal and Ministry page checked 2026-12-17",
+    "benefit_summary": "Post-matric scholarship support for eligible Scheduled Tribe students.",
+    "cycle_status": "current",
+    "active_cycle": "2026-27 OASIS portal cycle",
+    "active_from": null,
+    "active_until": null,
+    "next_review_due": "2027-01-31",
+    "reviewer": "Sahayak project review",
     "required_documents": [
       "tribe_certificate",
       "income_certificate",
@@ -111,34 +221,74 @@
     ],
     "conditions": [
       {
+        "field": "district",
+        "operator": "eq",
+        "value": "Howrah",
+        "label": "The demo profile is in the Howrah district",
+        "source_url": "https://oasis.wb.gov.in/",
+        "source_section": "OASIS portal - 2026-27 post-matric application",
+        "exceptions": "This demo is limited to Howrah; district-specific handling needs operator review.",
+        "next_step": "Confirm the district with the applicant."
+      },
+      {
         "field": "residence_state",
         "operator": "eq",
         "value": "West Bengal",
-        "label": "Applicant must meet the West Bengal OASIS domicile requirement"
+        "label": "Applicant must meet the West Bengal OASIS domicile requirement",
+        "source_url": "https://oasis.wb.gov.in/",
+        "source_section": "OASIS portal - 2026-27 post-matric application",
+        "exceptions": "Residence evidence and any conflict require operator review.",
+        "next_step": "Confirm the person's residence and resolve any evidence conflict."
       },
       {
         "field": "social_category",
         "operator": "eq",
         "value": "ST",
-        "label": "Applicant must belong to the Scheduled Tribe category"
+        "label": "Applicant must belong to the Scheduled Tribe category",
+        "source_url": "https://tribal.nic.in/Scholarship.aspx",
+        "source_section": "Post Matric Scholarship Scheme - salient features",
+        "exceptions": "Category must be confirmed by the applicant/operator; do not infer it.",
+        "next_step": "Ask whether the ST category applies."
       },
       {
         "field": "post_matric_study",
         "operator": "eq",
         "value": true,
-        "label": "Course must be recognized and at matriculation/class X level or above"
+        "label": "Study must be post-matric",
+        "source_url": "https://tribal.nic.in/Scholarship.aspx",
+        "source_section": "Post Matric Scholarship Scheme - salient features",
+        "exceptions": "Course and institution recognition require operator review.",
+        "next_step": "Confirm the study level."
+      },
+      {
+        "field": "recognized_course",
+        "operator": "eq",
+        "value": true,
+        "label": "The course and institution must be recognized",
+        "source_url": "https://tribal.nic.in/Scholarship.aspx",
+        "source_section": "Post Matric Scholarship Scheme - salient features",
+        "exceptions": "Recognition can require a human check.",
+        "next_step": "Confirm that the course and institution are recognized."
       },
       {
         "field": "annual_family_income_inr",
         "operator": "lte",
         "value": 250000,
-        "label": "Annual parental income ceiling is INR 250,000"
+        "label": "Annual parental income ceiling is INR 250,000",
+        "source_url": "https://tribal.nic.in/Scholarship.aspx",
+        "source_section": "Post Matric Scholarship Scheme - salient features",
+        "exceptions": "Official exceptions and current-cycle instructions require review.",
+        "next_step": "Provide the approximate annual family income."
       },
       {
         "field": "nsp_otr_complete",
         "operator": "eq",
         "value": true,
-        "label": "Current OASIS notice requires ST applicants to generate NSP OTR"
+        "label": "ST applicants must generate NSP OTR",
+        "source_url": "https://oasis.wb.gov.in/",
+        "source_section": "OASIS portal - 2026-27 ST OTR announcement",
+        "exceptions": "The OASIS portal announcement states OTR is mandatory for ST applicants.",
+        "next_step": "Confirm whether NSP OTR has been generated."
       }
     ]
   }

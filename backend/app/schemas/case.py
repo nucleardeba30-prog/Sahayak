@@ -24,6 +24,7 @@ DocumentType = Literal[
     "nsp_otr",
     "active_bank_account",
 ]
+DocumentStatus = Literal["present", "missing", "not_checked"]
 WorkflowStage = Literal["intake", "document_review", "rule_review", "handoff"]
 ConfirmedAction = Literal[
     "review_case",
@@ -51,6 +52,10 @@ class RuleConditionResult(BaseModel):
     label: str
     result: Literal["met", "not_met", "unknown"]
     observed_value: str | int | float | bool | None = None
+    source_url: str
+    source_section: str
+    exceptions: str | None = None
+    next_step: str | None = None
 
 
 class SchemeMatch(BaseModel):
@@ -62,16 +67,83 @@ class SchemeMatch(BaseModel):
     current_cycle_source_url: str
     checked_on: date
     version: str
+    benefit_summary: str
+    application_url: str
+    cycle_status: Literal["current", "unverified", "expired"]
+    active_cycle: str
+    active_from: date | None = None
+    active_until: date | None = None
+    next_review_due: date
+    reviewer: str
     required_documents: list[str]
     document_status: dict[str, Literal["present", "missing", "not_checked"]]
     conditions: list[RuleConditionResult]
-    status: Literal["possible_match", "not_match_on_known_fields", "needs_operator_input"]
+    status: Literal[
+        "possible_match",
+        "needs_more_information",
+        "does_not_match_known_answers",
+    ]
+    operator_review_required: bool
     notice: str
 
 
 class SchemeMatchesResponse(BaseModel):
     case_id: str
     matches: list[SchemeMatch]
+
+
+class ProfilePreviewRequest(BaseModel):
+    """A transient, synthetic profile. No profile facts are persisted."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    declared_residence_state: Literal["West Bengal"] | None = None
+    document_residence_state: Literal["West Bengal", "Demo State"] | None = None
+    confirmed_residence_state: Literal["West Bengal"] | None = None
+    district: Literal["Howrah"] | None = None
+    course_level: Literal["UG", "PG", "HS", "Diploma", "Other"] | None = None
+    qualifying_exam_board: Literal[
+        "WBCHSE",
+        "Madrasa",
+        "WBBSE",
+        "ICSE",
+        "ISE",
+        "WBSCT&VE&SD",
+        "Other",
+    ] | None = None
+    qualifying_marks_percent: float | None = Field(
+        default=None, ge=0, le=100, strict=True
+    )
+    qualifying_exam_year: int | None = Field(
+        default=None, ge=2000, le=2100, strict=True
+    )
+    no_year_gap: bool | None = Field(default=None, strict=True)
+    annual_family_income_inr: int | None = Field(
+        default=None, ge=0, le=10_000_000, strict=True
+    )
+    post_matric_study: bool | None = Field(default=None, strict=True)
+    recognized_course: bool | None = Field(default=None, strict=True)
+    social_category: Literal["SC", "ST", "Other"] | None = None
+    nsp_otr_complete: bool | None = Field(default=None, strict=True)
+    documents: dict[DocumentType, DocumentStatus] = Field(default_factory=dict)
+
+    def profile_fields(self) -> dict[str, str | int | float | bool | None]:
+        return {
+            "declared_residence_state": self.declared_residence_state,
+            "document_residence_state": self.document_residence_state,
+            "residence_state": self.confirmed_residence_state,
+            "district": self.district,
+            "course_level": self.course_level,
+            "qualifying_exam_board": self.qualifying_exam_board,
+            "qualifying_marks_percent": self.qualifying_marks_percent,
+            "qualifying_exam_year": self.qualifying_exam_year,
+            "no_year_gap": self.no_year_gap,
+            "annual_family_income_inr": self.annual_family_income_inr,
+            "post_matric_study": self.post_matric_study,
+            "recognized_course": self.recognized_course,
+            "social_category": self.social_category,
+            "nsp_otr_complete": self.nsp_otr_complete,
+        }
 
 
 class BriefingRequest(BaseModel):

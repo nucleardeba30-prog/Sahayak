@@ -185,7 +185,7 @@ def test_screening_exposes_missing_facts_documents_and_official_sources() -> Non
     schemes = {match.id: match for match in response.matches}
 
     svmcm = schemes["svmcm_ug"]
-    assert svmcm.status == "needs_operator_input"
+    assert svmcm.status == "needs_more_information"
     assert svmcm.document_status["domicile_proof"] == "missing"
     assert svmcm.source_url.startswith("https://")
     assert svmcm.current_cycle_source_url.startswith("https://")

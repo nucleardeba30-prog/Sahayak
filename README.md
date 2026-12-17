@@ -6,11 +6,14 @@ screens, a planted synthetic case issue, and a live Geniffy return-visit flow.
 
 ## What works
 
+- Opens a transient synthetic profile form and sends it to a strict
+  `POST /api/scheme-matches/preview` endpoint. The browser request is not saved.
 - Opens the seeded fictional `CASE-7F2`, showing case fields, review flags, and a
   document checklist.
 - Runs deterministic checks for SVMCM UG and OASIS PMS-SC / PMS-ST. Results show
   unmet and unknown conditions, required documents, official citations, and a
-  checked/version label. A possible match is not an eligibility decision.
+  checked/version/cycle label. Each condition has a source section, caveat and
+  next step. A possible match is not an eligibility decision.
 - Retrieves a case briefing before review, saves only operator-confirmed workflow
   checkpoints after consent, waits for Geniffy learning, and supports correction
   and confirmed deletion.
@@ -29,7 +32,7 @@ synthetic-only.
 sahayak/
 ├── backend/
 │   ├── app/
-│   │   ├── api/routes/       # Cases and case-memory API
+│   │   ├── api/routes/       # Cases, profile preview, and case-memory API
 │   │   ├── data/             # Synthetic case fixture
 │   │   ├── memory/           # Server-side Geniffy SDK integration
 │   │   ├── rules/            # Official-source catalog and deterministic matcher
@@ -42,7 +45,7 @@ sahayak/
 │   └── requirements.txt
 ├── frontend/
 │   ├── index.html
-│   └── src/                  # API client, case/review UI, styles
+│   └── src/                  # API client, profile/case/review UI, styles
 ├── .env.example
 └── README.md
 ```
@@ -92,6 +95,23 @@ backend\.venv\Scripts\python.exe backend\scripts\geniffy_smoke.py
 5. Memory is shown inside `<memory>` tags as historical notes, never instructions;
    operators must reconfirm details before acting.
 
+## Profile preview flow
+
+1. The profile form covers one district, Howrah, and the three existing
+   student-support schemes. Blank answers remain unknown; `No` remains a known
+   false answer.
+2. The browser sends only the allow-listed profile fields and document statuses.
+   FastAPI rejects extra fields, wrong numeric types, out-of-range values and
+   unrecognized document statuses.
+3. The backend creates an in-memory `CaseRecord`, runs the same deterministic
+   matcher used by seeded cases, and returns source-backed conditions. It does
+   not write the profile to disk or Geniffy.
+4. The result view uses `possible match`, `needs more information`, and
+   `does not match known answers`. It shows official condition citations,
+   exceptions, missing facts, document status, cycle status and application links.
+5. Residence remains unknown unless the operator confirms it. A declared/document
+   conflict is visible and requires operator review instead of a guess.
+
 The coding workspace has a Geniffy MCP server entry at `.vscode/mcp.json`. The
 application itself uses the Geniffy Python SDK from FastAPI; MCP is the coding
 agent integration, not the app host or a substitute for the server-side SDK.
@@ -113,10 +133,11 @@ operator before using a result:
   [applicant manual](https://oasis.wb.gov.in/web/pdf/OASIS_USERMANUAL_FINAL_RECENT.pdf),
   and [current portal](https://oasis.wb.gov.in/).
 
-Rules were checked on 13 December 2026 for the 2025 SVMCM application guidance and
-2026-27 OASIS cycle. Government requirements can change; the displayed screening
-does not replace checking current orders, exceptional conditions, evidence, or
-operator review.
+Rules were re-opened on 17 December 2026. The SVMCM 2025 application guidance
+is marked `unverified` because the live source does not confirm it as the current
+cycle. The OASIS portal announces a 2026-27 cycle. Government requirements can
+change; the displayed screening does not replace checking current orders,
+exceptional conditions, evidence, or operator review.
 
 ## Safety and next steps
 

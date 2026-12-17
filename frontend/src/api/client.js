@@ -49,6 +49,13 @@ export function getSchemeMatches(caseId) {
   return request(`/api/cases/${encodeURIComponent(caseId)}/scheme-matches`);
 }
 
+export function previewProfile(profile) {
+  return request("/api/scheme-matches/preview", {
+    method: "POST",
+    body: JSON.stringify(profile),
+  });
+}
+
 export function getBriefing(caseId, cue) {
   return request(`/api/cases/${encodeURIComponent(caseId)}/memory/briefing`, {
     method: "POST",

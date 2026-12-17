@@ -6,10 +6,12 @@ import {
   getCases,
   getMemories,
   getSchemeMatches,
+  previewProfile,
   saveCheckpoint,
 } from "./api/client.js";
 import { renderCaseList } from "./pages/cases.js";
 import { renderCaseReview, renderSchemeMatches } from "./pages/review.js";
+import { renderProfileWizard } from "./pages/profile.js";
 import { renderBriefing, renderMemoryList } from "./pages/resume.js";
 
 const app = document.querySelector("#app");
@@ -25,6 +27,14 @@ app.innerHTML = `
       <p>Rules screen. An operator reviews. Geniffy carries only confirmed progress forward.</p>
     </section>
     <div id="status" class="status-banner" role="status" aria-live="polite"></div>
+    <section class="panel profile-panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">PROFILE PREVIEW</p><h2>Check a synthetic student profile</h2></div>
+      </div>
+      <p class="muted">Answers stay in this browser request and are not saved. The preview uses only the three reviewed schemes.</p>
+      <div id="profile-wizard"></div>
+      <div id="profile-results" class="scheme-list"></div>
+    </section>
     <section class="panel">
       <div class="section-heading">
         <div><p class="eyebrow">CASE WORKSPACE</p><h2>Synthetic cases</h2></div>
@@ -101,6 +111,7 @@ const statusElement = document.querySelector("#status");
 const caseListElement = document.querySelector("#case-list");
 const caseWorkspace = document.querySelector("#case-workspace");
 const schemeResults = document.querySelector("#scheme-results");
+const profileResults = document.querySelector("#profile-results");
 const memoryBriefing = document.querySelector("#memory-briefing");
 const memoryList = document.querySelector("#memory-list");
 const fallbackActions = document.querySelector("#memory-fallback-actions");
@@ -236,6 +247,17 @@ async function loadMemories() {
 async function loadSchemeResults() {
   const results = await getSchemeMatches(activeCaseId);
   renderSchemeMatches(schemeResults, results);
+}
+
+async function submitProfilePreview(payload) {
+  try {
+    const response = await previewProfile(payload);
+    renderSchemeMatches(profileResults, response);
+    setStatus("Temporary profile preview complete. Verify the official source before acting.", "success");
+  } catch (error) {
+    showError(error);
+    throw error;
+  }
 }
 
 async function openCase(caseId) {
@@ -380,4 +402,5 @@ renderDocumentOptions("documents-present", "documents_present");
 renderDocumentOptions("documents-missing", "documents_missing");
 renderActionOptions();
 setMemoryControlsEnabled(false);
+renderProfileWizard(document.querySelector("#profile-wizard"), submitProfilePreview);
 refreshCases();

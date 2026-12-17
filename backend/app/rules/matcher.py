@@ -15,7 +15,7 @@ from app.schemas.case import (
 )
 
 RuleOperator = Literal["eq", "in", "gte", "lte"]
-ConditionValue = str | int | float | bool | list[str]
+ConditionValue = str | int | float | bool | list[str | int]
 
 
 class RuleCondition(BaseModel):
@@ -25,6 +25,10 @@ class RuleCondition(BaseModel):
     operator: RuleOperator
     value: ConditionValue
     label: str
+    source_url: str
+    source_section: str
+    exceptions: str | None = None
+    next_step: str | None = None
 
 
 class SchemeRule(BaseModel):
@@ -38,6 +42,14 @@ class SchemeRule(BaseModel):
     current_cycle_source_url: str
     checked_on: str
     version: str
+    benefit_summary: str
+    application_url: str
+    cycle_status: Literal["current", "unverified", "expired"]
+    active_cycle: str
+    active_from: str | None = None
+    active_until: str | None = None
+    next_review_due: str
+    reviewer: str
     required_documents: list[str]
     conditions: list[RuleCondition] = Field(min_length=1)
 
@@ -63,6 +75,10 @@ def _condition_result(
             field=condition.field,
             label=condition.label,
             result="unknown",
+            source_url=condition.source_url,
+            source_section=condition.source_section,
+            exceptions=condition.exceptions,
+            next_step=condition.next_step,
         )
 
     expected = condition.value
@@ -75,7 +91,10 @@ def _condition_result(
         )
         matched = (same_type and actual == expected) or same_number
     elif condition.operator == "in":
-        matched = isinstance(expected, list) and actual in expected
+        matched = isinstance(expected, list) and (
+            actual in expected
+            or str(actual) in {str(value) for value in expected}
+        )
     elif condition.operator in ("gte", "lte"):
         numeric_actual = type(actual) in (int, float)
         numeric_expected = type(expected) in (int, float)
@@ -85,6 +104,10 @@ def _condition_result(
                 label=condition.label,
                 result="unknown",
                 observed_value=actual,
+                source_url=condition.source_url,
+                source_section=condition.source_section,
+                exceptions=condition.exceptions,
+                next_step=condition.next_step,
             )
         matched = (
             actual >= expected
@@ -99,6 +122,24 @@ def _condition_result(
         label=condition.label,
         result="met" if matched else "not_met",
         observed_value=actual,
+        source_url=condition.source_url,
+        source_section=condition.source_section,
+        exceptions=condition.exceptions,
+        next_step=condition.next_step,
+    )
+
+
+def _operator_review_required(case: CaseRecord) -> bool:
+    if any(flag.get("type") == "field_mismatch" for flag in case.review_flags):
+        return True
+    declared = case.fields.get("declared_residence_state")
+    document = case.fields.get("document_residence_state")
+    confirmed = case.fields.get("residence_state")
+    return (
+        confirmed is None
+        and declared is not None
+        and document is not None
+        and declared != document
     )
 
 
@@ -110,9 +151,9 @@ def match_schemes(case: CaseRecord) -> SchemeMatchesResponse:
             for condition in rule.conditions
         ]
         if any(result.result == "not_met" for result in conditions):
-            status = "not_match_on_known_fields"
+            status = "does_not_match_known_answers"
         elif any(result.result == "unknown" for result in conditions):
-            status = "needs_operator_input"
+            status = "needs_more_information"
         else:
             status = "possible_match"
 
@@ -126,6 +167,14 @@ def match_schemes(case: CaseRecord) -> SchemeMatchesResponse:
                 current_cycle_source_url=rule.current_cycle_source_url,
                 checked_on=rule.checked_on,
                 version=rule.version,
+                benefit_summary=rule.benefit_summary,
+                application_url=rule.application_url,
+                cycle_status=rule.cycle_status,
+                active_cycle=rule.active_cycle,
+                active_from=rule.active_from,
+                active_until=rule.active_until,
+                next_review_due=rule.next_review_due,
+                reviewer=rule.reviewer,
                 required_documents=rule.required_documents,
                 document_status={
                     document: (
@@ -139,6 +188,7 @@ def match_schemes(case: CaseRecord) -> SchemeMatchesResponse:
                 },
                 conditions=conditions,
                 status=status,
+                operator_review_required=_operator_review_required(case),
                 notice=(
                     "This is rule-based screening, not an eligibility decision or "
                     "promise of approval. Verify the cited current order and have "

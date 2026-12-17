@@ -58,13 +58,46 @@ export function renderSchemeMatches(container, response) {
     status.textContent = result.status.replaceAll("_", " ");
     const version = document.createElement("p");
     version.className = "muted";
-    version.textContent = `${result.version} · checked ${result.checked_on} · ${result.district_scope}`;
+    version.textContent =
+      `${result.version} · checked ${result.checked_on} · ${result.district_scope} · ` +
+      `cycle: ${result.cycle_status} · ${result.active_cycle}`;
+    let operatorReview = null;
+    if (result.operator_review_required) {
+      operatorReview = document.createElement("p");
+      operatorReview.className = "notice";
+      operatorReview.textContent =
+        "Operator review required: resolve the profile conflict before acting.";
+    }
+    const benefit = document.createElement("p");
+    benefit.textContent = result.benefit_summary;
     const conditions = document.createElement("ul");
     conditions.className = "condition-list";
     for (const condition of result.conditions) {
       const item = document.createElement("li");
       item.textContent = `${condition.label}: ${condition.result.replaceAll("_", " ")}` +
-        (condition.observed_value === undefined ? "" : ` (${condition.observed_value})`);
+        (
+          condition.observed_value === undefined || condition.observed_value === null
+            ? ""
+            : ` (${condition.observed_value})`
+        );
+      const source = document.createElement("a");
+      source.href = condition.source_url;
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      source.textContent = condition.source_section;
+      const sourceLine = document.createElement("small");
+      sourceLine.append("Source: ", source);
+      item.append(document.createElement("br"), sourceLine);
+      if (condition.next_step && condition.result !== "met") {
+        const nextStep = document.createElement("small");
+        nextStep.textContent = ` Next step: ${condition.next_step}`;
+        item.append(nextStep);
+      }
+      if (condition.exceptions) {
+        const exceptions = document.createElement("small");
+        exceptions.textContent = ` Exception / caveat: ${condition.exceptions}`;
+        item.append(exceptions);
+      }
       conditions.append(item);
     }
     const documents = document.createElement("ul");
@@ -89,13 +122,20 @@ export function renderSchemeMatches(container, response) {
     cycleSource.target = "_blank";
     cycleSource.rel = "noopener noreferrer";
     cycleSource.textContent = "Current cycle";
+    const applicationSource = document.createElement("a");
+    applicationSource.href = result.application_url;
+    applicationSource.target = "_blank";
+    applicationSource.rel = "noopener noreferrer";
+    applicationSource.textContent = "Application page";
     const citations = document.createElement("p");
     citations.className = "citations";
-    citations.append(source, documentSource, cycleSource);
+    citations.append(source, documentSource, cycleSource, applicationSource);
     const notice = document.createElement("p");
     notice.className = "notice";
     notice.textContent = result.notice;
-    card.append(heading, status, version, conditions, documents, citations, notice);
+    card.append(heading, status, version);
+    if (operatorReview) card.append(operatorReview);
+    card.append(benefit, conditions, documents, citations, notice);
     container.append(card);
   }
 }
