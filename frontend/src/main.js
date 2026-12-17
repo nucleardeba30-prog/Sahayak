@@ -10,11 +10,11 @@ import {
   askAssistant,
   previewProfile,
   saveCheckpoint,
-} from "./api/client.js";
+} from "./api/client.js?v=20261218";
 import { renderCaseList } from "./pages/cases.js";
 import { renderCaseReview, renderSchemeMatches } from "./pages/review.js";
-import { renderProfileWizard } from "./pages/profile.js";
-import { renderAssistant } from "./pages/assistant.js";
+import { renderProfileWizard } from "./pages/profile.js?v=20261219";
+import { renderAssistant } from "./pages/assistant.js?v=20261219";
 import { renderBriefing, renderMemoryList } from "./pages/resume.js";
 
 const app = document.querySelector("#app");
@@ -411,7 +411,13 @@ renderDocumentOptions("documents-present", "documents_present");
 renderDocumentOptions("documents-missing", "documents_missing");
 renderActionOptions();
 setMemoryControlsEnabled(false);
-renderProfileWizard(document.querySelector("#profile-wizard"), submitProfilePreview);
+renderProfileWizard(
+  document.querySelector("#profile-wizard"),
+  submitProfilePreview,
+  (payload) => {
+    latestProfilePayload = payload;
+  },
+);
 renderAssistant(document.querySelector("#assistant"), {
   getSchemes: getAssistantSchemes,
   ask: askAssistant,

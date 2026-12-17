@@ -41,7 +41,7 @@ export function renderAssistant(
   const description = document.createElement("p");
   description.className = "muted";
   description.textContent =
-    "Ask about eligibility or application steps. Answers use the latest temporary profile and reviewed scheme rules.";
+    "Ask about eligibility or application steps. Answers use your reviewed temporary profile and scheme rules.";
   const notice = document.createElement("p");
   notice.className = "notice";
   notice.textContent =

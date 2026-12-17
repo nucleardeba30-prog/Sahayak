@@ -173,7 +173,7 @@ function renderReview(container, payload, renderForm, onSubmit) {
   container.append(heading, summary, documentStatus, actions);
 }
 
-function renderForm(container, initialPayload, onSubmit) {
+function renderForm(container, initialPayload, onSubmit, onProfileChange) {
   container.replaceChildren();
   const form = document.createElement("form");
   form.className = "profile-form";
@@ -261,7 +261,13 @@ function renderForm(container, initialPayload, onSubmit) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const payload = gatherPayload(form);
-    renderReview(container, payload, (values) => renderForm(container, values, onSubmit), onSubmit);
+    onProfileChange(payload);
+    renderReview(
+      container,
+      payload,
+      (values) => renderForm(container, values, onSubmit, onProfileChange),
+      onSubmit,
+    );
   });
   if (initialPayload) {
     for (const field of [
@@ -289,6 +295,6 @@ function renderForm(container, initialPayload, onSubmit) {
   container.append(form);
 }
 
-export function renderProfileWizard(container, onSubmit) {
-  renderForm(container, null, onSubmit);
+export function renderProfileWizard(container, onSubmit, onProfileChange = () => {}) {
+  renderForm(container, null, onSubmit, onProfileChange);
 }

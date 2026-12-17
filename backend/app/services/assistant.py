@@ -93,7 +93,7 @@ def answer_assistant(request: AssistantRequest) -> AssistantResponse:
     if request.profile is None:
         return AssistantResponse(
             answer=(
-                "Complete and run the temporary profile preview first so I can "
+                "Complete and review the temporary profile below so I can "
                 "answer from your profile."
             ),
             needs_profile=True,
