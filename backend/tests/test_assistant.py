@@ -45,6 +45,7 @@ def test_assistant_answers_eligibility_from_profile() -> None:
     assert response.status_code == 200
     payload = response.json()
     assert "possible match" in payload["answer"]
+    assert "current cycle is unverified" in payload["answer"]
     assert payload["scheme_id"] == "svmcm_ug"
     assert payload["citations"]
 

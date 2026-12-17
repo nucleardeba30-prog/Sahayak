@@ -43,6 +43,10 @@ p { line-height: 1.55; }
 .badge--possible-match { background: #e2f4f1; color: #11635d; }
 .badge--needs-operator-input { background: var(--orange-soft); color: #8a4d10; }
 .badge--not-match-on-known-fields { background: #fce8e7; color: #9c2f2a; }
+.badge--cycle { border: 1px solid currentColor; margin-left: .35rem; }
+.badge--cycle-current { background: #e2f4f1; color: #11635d; }
+.badge--cycle-unverified { background: #fff1df; color: #78440f; }
+.badge--cycle-expired { background: #fde9e8; color: #8e2924; }
 .button { border: 0; border-radius: 7px; padding: .65rem .95rem; background: var(--orange); color: #1e293b; font-weight: 750; }
 .button:hover:not(:disabled) { filter: brightness(.96); }
 .button:disabled { cursor: not-allowed; opacity: .48; }
@@ -77,6 +81,7 @@ p { line-height: 1.55; }
 .citations { display: flex; gap: 1rem; flex-wrap: wrap; }
 .citations a { color: #135c98; font-weight: 650; }
 .notice { background: var(--orange-soft); border-left: 3px solid var(--orange); padding: .7rem .85rem; font-size: .88rem; }
+.notice--cycle { font-weight: 750; }
 .memory-panel { border-top: 4px solid var(--teal); }
 .memory-briefing { background: #f3f8f8; padding: .8rem; border-radius: 8px; }
 .memory-state { color: #8a4d10; font-weight: 700; }

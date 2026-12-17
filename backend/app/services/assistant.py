@@ -28,11 +28,18 @@ def _find_rule(scheme_id: str):
 
 
 def _eligibility_answer(match) -> str:
+    cycle_warning = ""
+    if match.cycle_status != "current":
+        cycle_warning = (
+            f" The current cycle is {match.cycle_status}; operator verification "
+            "is required before application."
+        )
     if match.status == "possible_match":
         return (
             f"Based on the current profile answers, {match.name} is a possible "
             "match. This is not a confirmed eligibility decision. Review the "
             "cited conditions and have an operator verify the official rules."
+            f"{cycle_warning}"
         )
     if match.status == "does_not_match_known_answers":
         unmet = [
@@ -44,7 +51,7 @@ def _eligibility_answer(match) -> str:
         return (
             f"Based on the known answers, {match.name} does not match the "
             f"reviewed rules: {details}. Confirm the answers with an operator "
-            "before taking action."
+            f"before taking action.{cycle_warning}"
         )
 
     unknown = [
@@ -61,6 +68,8 @@ def _eligibility_answer(match) -> str:
         f"More information is needed before assessing {match.name}. "
         "The profile has unanswered or conflicting details."
     )
+    if cycle_warning:
+        answer += cycle_warning
     if next_steps:
         answer += f" Next steps: {next_steps}"
     return answer

@@ -37,15 +37,15 @@ export function renderAssistant(
 ) {
   container.replaceChildren();
   const heading = document.createElement("h2");
-  heading.textContent = "Sahayak AI assistant";
+  heading.textContent = "Scheme Q&A helper";
   const description = document.createElement("p");
   description.className = "muted";
   description.textContent =
-    "Ask about eligibility or application steps. Answers use your reviewed temporary profile and scheme rules.";
+    "Ask about eligibility or application steps. Answers use your reviewed temporary profile and prepared rule-grounded responses.";
   const notice = document.createElement("p");
   notice.className = "notice";
   notice.textContent =
-    "This assistant provides rule-grounded guidance, not a final eligibility decision. Verify official sources before acting.";
+    "This helper uses prepared rule-grounded responses, not a language model or a final eligibility decision. Verify official sources before acting.";
   const selectorLabel = document.createElement("label");
   selectorLabel.className = "assistant-select";
   selectorLabel.append("Scheme");
@@ -80,7 +80,7 @@ export function renderAssistant(
   const submit = document.createElement("button");
   submit.type = "submit";
   submit.className = "button";
-  submit.textContent = "Ask assistant";
+  submit.textContent = "Ask helper";
   form.append(questionInput, submit);
   container.append(
     heading,
@@ -126,7 +126,7 @@ export function renderAssistant(
       messages.append(createMessage(error.message, "error"));
     } finally {
       submit.disabled = false;
-      submit.textContent = "Ask assistant";
+      submit.textContent = "Ask helper";
     }
   });
 }

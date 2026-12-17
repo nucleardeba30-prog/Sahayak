@@ -26,7 +26,7 @@ app.innerHTML = `
   <main class="layout">
     <section class="intro">
       <p class="eyebrow">HOWRAH · WEST BENGAL</p>
-      <h1>Prepare a case.<br /><span>Discover schemes you're eligible for.</span></h1>
+      <h1>Prepare a case.<br /><span>Find schemes to review.</span></h1>
       <p class="profile-completeness"><strong>Your profile is 80% complete</strong></p>
       <p>Rules screen. An operator reviews. Geniffy carries only confirmed progress forward.</p>
     </section>

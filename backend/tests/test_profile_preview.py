@@ -33,7 +33,9 @@ def test_profile_preview_matches_temporary_answers_without_persistence() -> None
     assert payload["case_id"] == "PROFILE-PREVIEW"
     schemes = {match["id"]: match for match in payload["matches"]}
     assert schemes["svmcm_ug"]["status"] == "possible_match"
+    assert schemes["svmcm_ug"]["cycle_status"] == "unverified"
     assert schemes["oasis_pms_sc"]["status"] == "possible_match"
+    assert schemes["oasis_pms_sc"]["cycle_status"] == "current"
     assert schemes["oasis_pms_st"]["status"] == "does_not_match_known_answers"
     assert schemes["svmcm_ug"]["document_status"]["domicile_proof"] == "missing"
     assert schemes["svmcm_ug"]["conditions"][0]["source_url"].startswith("https://")

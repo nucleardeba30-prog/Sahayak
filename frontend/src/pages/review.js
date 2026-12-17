@@ -56,6 +56,13 @@ export function renderSchemeMatches(container, response) {
     const status = document.createElement("span");
     status.className = `badge badge--${result.status.replaceAll("_", "-")}`;
     status.textContent = result.status.replaceAll("_", " ");
+    const cycleStatus = document.createElement("span");
+    const cycleIsVerified = result.cycle_status === "current";
+    cycleStatus.className =
+      `badge badge--cycle badge--cycle-${result.cycle_status}`;
+    cycleStatus.textContent = cycleIsVerified
+      ? "Current cycle verified"
+      : `Current cycle ${result.cycle_status}`;
     const version = document.createElement("p");
     version.className = "muted";
     version.textContent =
@@ -133,7 +140,15 @@ export function renderSchemeMatches(container, response) {
     const notice = document.createElement("p");
     notice.className = "notice";
     notice.textContent = result.notice;
-    card.append(heading, status, version);
+    card.append(heading, status, cycleStatus, version);
+    if (!cycleIsVerified) {
+      const cycleWarning = document.createElement("p");
+      cycleWarning.className = "notice notice--cycle";
+      cycleWarning.textContent =
+        `Rule match - current cycle ${result.cycle_status}. ` +
+        "Operator verification is required before application.";
+      card.append(cycleWarning);
+    }
     if (operatorReview) card.append(operatorReview);
     card.append(benefit, conditions, documents, citations, notice);
     container.append(card);
