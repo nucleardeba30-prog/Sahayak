@@ -103,6 +103,11 @@ p { line-height: 1.55; }
 footer { color: var(--muted); text-align: center; font-size: .84rem; padding: 2rem 0; }
 
 .profile-panel { border-top: 4px solid var(--orange); }
+.operator-session { border-top: 4px solid var(--teal); }
+.operator-session-form { display: flex; align-items: flex-end; flex-wrap: wrap; gap: .75rem; }
+.operator-session-form label { display: grid; gap: .35rem; font-weight: 700; }
+.operator-session-form input { min-width: 230px; padding: .55rem; border: 1px solid #b9c5d3; border-radius: 6px; }
+.save-status { min-height: 1.35rem; color: #11635d; font-weight: 700; }
 .profile-form { display: grid; gap: 1rem; }
 .profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .8rem; }
 .profile-field { display: grid; gap: .3rem; font-weight: 650; }

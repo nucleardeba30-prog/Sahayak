@@ -7,13 +7,15 @@ class ApiError extends Error {
   }
 }
 
-async function request(path, options = {}) {
+async function request(path, options = {}, operatorToken = null) {
+  const headers = {
+    "Content-Type": "application/json",
+    ...options.headers,
+  };
+  if (operatorToken) headers["X-Operator-Token"] = operatorToken;
   const response = await fetch(path, {
     ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
+    headers,
   });
 
   let payload;
@@ -104,4 +106,53 @@ export function forgetCaseMemory(caseId) {
     method: "DELETE",
     body: JSON.stringify({ confirm_forget: true }),
   });
+}
+
+export function createOperator(displayName) {
+  return request("/api/operators", {
+    method: "POST",
+    body: JSON.stringify({ display_name: displayName }),
+  });
+}
+
+export function getCurrentOperator(operatorToken) {
+  return request("/api/operators/me", {}, operatorToken);
+}
+
+export function createSavedApplication(operatorToken, application) {
+  return request(
+    "/api/applications",
+    {
+      method: "POST",
+      body: JSON.stringify(application),
+    },
+    operatorToken,
+  );
+}
+
+export function getSavedApplications(operatorToken) {
+  return request("/api/applications", {}, operatorToken);
+}
+
+export function getSavedApplication(operatorToken, applicationId) {
+  return request(
+    `/api/applications/${encodeURIComponent(applicationId)}`,
+    {},
+    operatorToken,
+  );
+}
+
+export function updateSavedApplication(
+  operatorToken,
+  applicationId,
+  application,
+) {
+  return request(
+    `/api/applications/${encodeURIComponent(applicationId)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(application),
+    },
+    operatorToken,
+  );
 }

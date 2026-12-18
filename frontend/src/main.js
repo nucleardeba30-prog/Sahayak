@@ -1,15 +1,21 @@
 import {
   correctCheckpoint,
+  createOperator,
+  createSavedApplication,
   forgetCaseMemory,
   getBriefing,
   getCase,
   getCases,
   getAssistantSchemes,
+  getCurrentOperator,
   getMemories,
   getSchemeMatches,
+  getSavedApplication,
+  getSavedApplications,
   askAssistant,
   previewProfile,
   saveCheckpoint,
+  updateSavedApplication,
 } from "./api/client.js?v=20261218";
 import { renderCaseList } from "./pages/cases.js";
 import { renderCaseReview, renderSchemeMatches } from "./pages/review.js";
@@ -27,8 +33,19 @@ app.innerHTML = `
     <section class="intro">
       <p class="eyebrow">HOWRAH · WEST BENGAL</p>
       <h1>Prepare a case.<br /><span>Find schemes to review.</span></h1>
-      <p class="profile-completeness"><strong>Your profile is 80% complete</strong></p>
+      <p class="profile-completeness" id="profile-completeness"><strong>No saved profile yet</strong></p>
       <p>Rules screen. An operator reviews. Geniffy carries only confirmed progress forward.</p>
+    </section>
+    <section class="panel operator-session">
+      <div class="section-heading">
+        <div><p class="eyebrow">OPERATOR SESSION</p><h2>Start or resume your work</h2></div>
+      </div>
+      <p class="muted">Each browser session has its own saved applications. Keep this browser data to resume later.</p>
+      <div class="operator-session-form">
+        <label>Operator name <input id="operator-name" type="text" maxlength="100" value="Operator" /></label>
+        <button id="start-operator" class="button" type="button">Start operator session</button>
+      </div>
+      <p id="operator-session-status" class="muted" aria-live="polite"></p>
     </section>
     <section class="panel assistant-panel">
       <div id="assistant"></div>
@@ -38,7 +55,8 @@ app.innerHTML = `
       <div class="section-heading">
         <div><p class="eyebrow">PROFILE PREVIEW</p><h2>Check a synthetic student profile</h2></div>
       </div>
-      <p class="muted">Answers stay in this browser request and are not saved. The preview uses only the three reviewed schemes.</p>
+      <p class="muted">The temporary preview is not saved. Save and continue stores the profile in SQLite for this operator.</p>
+      <p id="profile-save-status" class="save-status" aria-live="polite"></p>
       <div id="profile-wizard"></div>
       <div id="profile-results" class="scheme-list"></div>
     </section>
@@ -119,6 +137,11 @@ const caseListElement = document.querySelector("#case-list");
 const caseWorkspace = document.querySelector("#case-workspace");
 const schemeResults = document.querySelector("#scheme-results");
 const profileResults = document.querySelector("#profile-results");
+const profileSaveStatus = document.querySelector("#profile-save-status");
+const profileCompleteness = document.querySelector("#profile-completeness");
+const operatorName = document.querySelector("#operator-name");
+const operatorSessionStatus = document.querySelector("#operator-session-status");
+const startOperatorButton = document.querySelector("#start-operator");
 const memoryBriefing = document.querySelector("#memory-briefing");
 const memoryList = document.querySelector("#memory-list");
 const fallbackActions = document.querySelector("#memory-fallback-actions");
@@ -130,6 +153,8 @@ let activeCaseId = null;
 let selectedMemoryId = null;
 let memoryAvailable = false;
 let latestProfilePayload = null;
+let operatorToken = localStorage.getItem("sahayak_operator_token");
+let activeApplicationId = localStorage.getItem("sahayak_application_id");
 
 const documentTypes = [
   ["domicile_proof", "Domicile proof"],
@@ -268,6 +293,136 @@ async function submitProfilePreview(payload) {
     throw error;
   }
 }
+
+function setProfileSaveStatus(message, percentage = null) {
+    profileSaveStatus.textContent = message;
+    profileCompleteness.replaceChildren();
+    const strong = document.createElement("strong");
+    strong.textContent =
+      percentage === null
+        ? "No saved profile yet"
+        : `${percentage}% of profile complete`;
+    profileCompleteness.append(strong);
+}
+
+function setOperatorSessionStatus(message) {
+    operatorSessionStatus.textContent = message;
+}
+
+async function saveProfileApplication(payload) {
+    if (!operatorToken) {
+      setProfileSaveStatus("Start an operator session before saving.", null);
+      setStatus("Start an operator session to save and continue.", "warning");
+      return;
+    }
+    try {
+      const application = {
+        title: "Synthetic profile",
+        form_data: payload,
+        status: "draft",
+      };
+      const saved = activeApplicationId
+        ? await updateSavedApplication(
+            operatorToken,
+            activeApplicationId,
+            application,
+          )
+        : await createSavedApplication(operatorToken, application);
+      activeApplicationId = saved.id;
+      localStorage.setItem("sahayak_application_id", saved.id);
+      setProfileSaveStatus(
+        `Saved draft · ${saved.completion_percentage}% complete`,
+        saved.completion_percentage,
+      );
+      setStatus("Profile saved. You can leave and resume later.", "success");
+    } catch (error) {
+      setProfileSaveStatus("The profile could not be saved.", null);
+      showError(error);
+    }
+}
+
+function renderProfileEditor(initialPayload = null) {
+    renderProfileWizard(
+      document.querySelector("#profile-wizard"),
+      submitProfilePreview,
+      (payload) => {
+        latestProfilePayload = payload;
+      },
+      saveProfileApplication,
+      initialPayload,
+    );
+}
+
+async function loadLatestSavedApplication() {
+    if (!operatorToken) return;
+    try {
+      const applications = await getSavedApplications(operatorToken);
+      if (!applications.length) {
+        activeApplicationId = null;
+        localStorage.removeItem("sahayak_application_id");
+        setProfileSaveStatus("No saved application yet.", null);
+        renderProfileEditor();
+        return;
+      }
+      const saved = await getSavedApplication(
+        operatorToken,
+        applications[0].id,
+      );
+      activeApplicationId = saved.id;
+      localStorage.setItem("sahayak_application_id", saved.id);
+      latestProfilePayload = saved.form_data;
+      setProfileSaveStatus(
+        `Saved draft · ${saved.completion_percentage}% complete`,
+        saved.completion_percentage,
+      );
+      renderProfileEditor(saved.form_data);
+    } catch (error) {
+      setProfileSaveStatus("Saved work could not be loaded.", null);
+      showError(error);
+    }
+}
+
+async function loadOperatorSession() {
+    if (!operatorToken) {
+      setOperatorSessionStatus("No operator session. Start one to save work.");
+      return;
+    }
+    try {
+      const operator = await getCurrentOperator(operatorToken);
+      setOperatorSessionStatus(`Session active for ${operator.display_name}.`);
+      await loadLatestSavedApplication();
+    } catch (error) {
+      operatorToken = null;
+      activeApplicationId = null;
+      localStorage.removeItem("sahayak_operator_token");
+      localStorage.removeItem("sahayak_application_id");
+      setOperatorSessionStatus("The saved session is invalid. Start a new one.");
+      showError(error);
+    }
+}
+
+startOperatorButton.addEventListener("click", async () => {
+    const displayName = operatorName.value.trim();
+    if (!displayName) {
+      setOperatorSessionStatus("Enter an operator name.");
+      return;
+    }
+    startOperatorButton.disabled = true;
+    try {
+      const operator = await createOperator(displayName);
+      operatorToken = operator.access_token;
+      localStorage.setItem("sahayak_operator_token", operatorToken);
+      activeApplicationId = null;
+      localStorage.removeItem("sahayak_application_id");
+      setOperatorSessionStatus(`Session active for ${operator.display_name}.`);
+      setProfileSaveStatus("No saved application yet.", null);
+      renderProfileEditor();
+    } catch (error) {
+      showError(error);
+    } finally {
+    startOperatorButton.disabled = false;
+  }
+});
 
 async function openCase(caseId) {
   activeCaseId = caseId;
@@ -411,16 +566,11 @@ renderDocumentOptions("documents-present", "documents_present");
 renderDocumentOptions("documents-missing", "documents_missing");
 renderActionOptions();
 setMemoryControlsEnabled(false);
-renderProfileWizard(
-  document.querySelector("#profile-wizard"),
-  submitProfilePreview,
-  (payload) => {
-    latestProfilePayload = payload;
-  },
-);
+renderProfileEditor();
 renderAssistant(document.querySelector("#assistant"), {
   getSchemes: getAssistantSchemes,
   ask: askAssistant,
   getProfile: () => latestProfilePayload,
 });
 refreshCases();
+loadOperatorSession();

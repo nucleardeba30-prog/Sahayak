@@ -1,17 +1,19 @@
 """FastAPI application entry point."""
 
-from pathlib import Path
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi import Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.api.routes.applications import router as applications_router
 from app.api.routes.assistant import router as assistant_router
 from app.api.routes.cases import router as cases_router
 from app.api.routes.preview import router as preview_router
 from app.api.routes.workflow import router as workflow_router
+from app.database import init_db
 from app.memory.geniffy_service import MemoryIntegrationError
 
 logger = logging.getLogger(__name__)
@@ -25,6 +27,9 @@ app.include_router(cases_router)
 app.include_router(preview_router)
 app.include_router(workflow_router)
 app.include_router(assistant_router)
+app.include_router(applications_router)
+
+init_db()
 
 
 @app.get("/health", tags=["health"])

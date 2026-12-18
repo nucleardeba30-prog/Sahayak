@@ -111,7 +111,7 @@ function formatValue(value) {
   return String(value);
 }
 
-function renderReview(container, payload, renderForm, onSubmit) {
+function renderReview(container, payload, renderForm, onSubmit, onSave) {
   container.replaceChildren();
   const heading = document.createElement("h3");
   heading.textContent = "Review synthetic profile";
@@ -169,11 +169,31 @@ function renderReview(container, payload, renderForm, onSubmit) {
       runButton.textContent = "Run temporary preview";
     }
   });
-  actions.append(editButton, runButton);
+  const saveButton = document.createElement("button");
+  saveButton.type = "button";
+  saveButton.className = "button button--secondary";
+  saveButton.textContent = "Save and continue";
+  saveButton.addEventListener("click", async () => {
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving…";
+    try {
+      await onSave(payload);
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = "Save and continue";
+    }
+  });
+  actions.append(editButton, runButton, saveButton);
   container.append(heading, summary, documentStatus, actions);
 }
 
-function renderForm(container, initialPayload, onSubmit, onProfileChange) {
+function renderForm(
+  container,
+  initialPayload,
+  onSubmit,
+  onProfileChange,
+  onSave,
+) {
   container.replaceChildren();
   const form = document.createElement("form");
   form.className = "profile-form";
@@ -257,7 +277,26 @@ function renderForm(container, initialPayload, onSubmit, onProfileChange) {
   submit.type = "submit";
   submit.className = "button";
   submit.textContent = "Review answers";
-  form.append(heading, scope, grid, documentFieldset, submit);
+  const saveButton = document.createElement("button");
+  saveButton.type = "button";
+  saveButton.className = "button button--secondary";
+  saveButton.textContent = "Save and continue";
+  saveButton.addEventListener("click", async () => {
+    const payload = gatherPayload(form);
+    onProfileChange(payload);
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving…";
+    try {
+      await onSave(payload);
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = "Save and continue";
+    }
+  });
+  const actions = document.createElement("div");
+  actions.className = "form-actions";
+  actions.append(submit, saveButton);
+  form.append(heading, scope, grid, documentFieldset, actions);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const payload = gatherPayload(form);
@@ -265,8 +304,10 @@ function renderForm(container, initialPayload, onSubmit, onProfileChange) {
     renderReview(
       container,
       payload,
-      (values) => renderForm(container, values, onSubmit, onProfileChange),
+      (values) =>
+        renderForm(container, values, onSubmit, onProfileChange, onSave),
       onSubmit,
+      onSave,
     );
   });
   if (initialPayload) {
@@ -295,6 +336,12 @@ function renderForm(container, initialPayload, onSubmit, onProfileChange) {
   container.append(form);
 }
 
-export function renderProfileWizard(container, onSubmit, onProfileChange = () => {}) {
-  renderForm(container, null, onSubmit, onProfileChange);
+export function renderProfileWizard(
+  container,
+  onSubmit,
+  onProfileChange = () => {},
+  onSave = async () => {},
+  initialPayload = null,
+) {
+  renderForm(container, initialPayload, onSubmit, onProfileChange, onSave);
 }
