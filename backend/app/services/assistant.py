@@ -79,11 +79,25 @@ def _application_answer(match) -> str:
     documents = ", ".join(
         document.replace("_", " ") for document in match.required_documents
     )
+    cycle_step = (
+        "Check the current cycle and official instructions on the portal "
+        "before continuing."
+    )
+    if match.cycle_status != "current":
+        cycle_step = (
+            f"Stop and have an operator verify the current cycle; the catalog "
+            f"marks it {match.cycle_status}."
+        )
     return (
-        f"To apply for {match.name}, use the official application page linked "
-        f"below. Prepare these documents: {documents}. Check the current cycle "
-        "and instructions on the official portal before submitting. Sahayak "
-        "does not submit applications or verify a final decision."
+        f"Application steps for {match.name}: "
+        f"1. {cycle_step} "
+        "2. Confirm the profile facts and resolve any operator-review conflicts. "
+        f"3. Prepare the reviewed documents: {documents}. "
+        "4. Open the official application page linked below and follow its "
+        "current instructions. "
+        "5. Submit only through the official portal and keep the confirmation "
+        "or receipt. Sahayak does not submit applications or verify a final "
+        "decision."
     )
 
 

@@ -54,7 +54,7 @@ def test_assistant_answers_application_steps() -> None:
     response = client.post(
         "/api/assistant/chat",
         json={
-            "question": "How do I apply?",
+            "question": "What are the application steps?",
             "scheme_id": "oasis_pms_sc",
             "profile": valid_profile(),
         },
@@ -62,6 +62,9 @@ def test_assistant_answers_application_steps() -> None:
 
     assert response.status_code == 200
     payload = response.json()
+    assert "Application steps" in payload["answer"]
+    assert "1." in payload["answer"]
+    assert "5." in payload["answer"]
     assert "official application page" in payload["answer"]
     assert "caste certificate" in payload["answer"]
     assert any(

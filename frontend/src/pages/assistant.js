@@ -41,7 +41,7 @@ export function renderAssistant(
   const description = document.createElement("p");
   description.className = "muted";
   description.textContent =
-    "Ask about eligibility or application steps. Answers use your reviewed temporary profile and prepared rule-grounded responses.";
+    "Ask about eligibility, documents, or application steps. Answers use your reviewed temporary profile and prepared rule-grounded responses.";
   const notice = document.createElement("p");
   notice.className = "notice";
   notice.textContent =
@@ -60,7 +60,7 @@ export function renderAssistant(
   questionInput.placeholder = "Ask a question about this scheme";
   for (const question of [
     "Am I eligible for this scheme?",
-    "How do I apply?",
+    "What are the application steps?",
   ]) {
     const button = document.createElement("button");
     button.type = "button";
