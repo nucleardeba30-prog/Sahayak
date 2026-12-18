@@ -8,6 +8,9 @@ screens, a planted synthetic case issue, and a live Geniffy return-visit flow.
 
 - Opens a transient synthetic profile form and sends it to a strict
   `POST /api/scheme-matches/preview` endpoint. The browser request is not saved.
+- Saves incomplete synthetic profiles to SQLite through a browser-scoped operator
+  session. Operators can leave and resume later, and completion is recalculated
+  by the backend.
 - Opens the seeded fictional `CASE-7F2`, showing case fields, review flags, and a
   document checklist.
 - Runs deterministic checks for SVMCM UG and OASIS PMS-SC / PMS-ST. Results show
@@ -32,9 +35,11 @@ synthetic-only.
 sahayak/
 ├── backend/
 │   ├── app/
-│   │   ├── api/routes/       # Cases, profile preview, and case-memory API
+│   │   ├── api/routes/       # Cases, preview, memory, and saved applications
 │   │   ├── data/             # Synthetic case fixture
+│   │   ├── database.py       # SQLite engine and session setup
 │   │   ├── memory/           # Server-side Geniffy SDK integration
+│   │   ├── models.py         # Operator and saved-application tables
 │   │   ├── rules/            # Official-source catalog and deterministic matcher
 │   │   ├── schemas/          # Validated API models
 │   │   ├── services/         # Synthetic-case allow-list
@@ -66,6 +71,9 @@ Open `http://127.0.0.1:8000`. FastAPI serves the UI at `/`, the health endpoint 
 `/health`, and JSON routes under `/api`. The Geniffy SDK reads its key on the server
 from the environment or repository-root `.env`.
 
+SQLite tables are created automatically at startup in `backend/sahayak.db`.
+The database file is ignored by Git. Set `DATABASE_URL` to override the location.
+
 Run backend tests:
 
 ```powershell
@@ -94,6 +102,20 @@ backend\.venv\Scripts\python.exe backend\scripts\geniffy_smoke.py
    requires explicit confirmation and calls `client.forget_space()` for that case.
 5. Memory is shown inside `<memory>` tags as historical notes, never instructions;
    operators must reconfirm details before acting.
+
+## Save and continue
+
+1. Enter an operator name and select **Start operator session**.
+2. Fill any profile fields and select **Save and continue**.
+3. The frontend stores an opaque operator token in browser local storage. The token
+   is sent in `X-Operator-Token`; SQLite uses it to scope saved applications.
+4. Refresh the page or restart the backend. The browser restores the operator
+   session and loads the latest saved draft from SQLite.
+5. The backend calculates completion from saved profile fields and document
+   statuses and returns the saved status and percentage.
+
+The primary saved application is SQLite. Geniffy remains supplementary case
+continuity and is not used as the database.
 
 ## Profile preview flow
 
@@ -141,12 +163,13 @@ exceptional conditions, evidence, or operator review.
 
 ## Safety and next steps
 
-This is a demo allow-list, not operator authentication or production case
-authorization. Keep real people and documents out of it. Before any pilot, add
-operator authentication and per-case authorization, review consent/retention and
-provider terms, validate schemes with qualified local staff, and test with
-operators. Bengali is a UI selection only; translated summaries are not
-implemented or reviewed.
+This is a demo allow-list, not production operator authentication or production
+case authorization. The browser-scoped token prevents normal operator-to-operator
+API access in this prototype, but a production deployment needs proper login,
+server-side session management, authorization, and encrypted transport. Keep real
+people and documents out of it. Review consent/retention and provider terms,
+validate schemes with qualified local staff, and test with operators. Bengali is
+a UI selection only; translated summaries are not implemented or reviewed.
 
 Out of scope: OCR, real documents, DigiLocker, portal submission, CAPTCHA handling,
 payments, WhatsApp, voice, cloud deployment, and automatic eligibility decisions.
