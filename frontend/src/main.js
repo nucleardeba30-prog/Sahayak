@@ -16,7 +16,7 @@ import {
   previewProfile,
   saveCheckpoint,
   updateSavedApplication,
-} from "./api/client.js?v=20261218";
+} from "./api/client.js?v=20261219d";
 import { renderCaseList } from "./pages/cases.js";
 import { renderCaseReview, renderSchemeMatches } from "./pages/review.js";
 import { renderProfileWizard } from "./pages/profile.js?v=20261219";
