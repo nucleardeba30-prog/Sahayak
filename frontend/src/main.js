@@ -32,9 +32,9 @@ app.innerHTML = `
   <main class="layout">
     <section class="intro">
       <p class="eyebrow">HOWRAH · WEST BENGAL</p>
-      <h1>Prepare a case.<br /><span>Find schemes to review.</span></h1>
+      <h1>Your Benefits. Your Rights. Your Sahayak.</h1>
       <p class="profile-completeness" id="profile-completeness"><strong>No saved profile yet</strong></p>
-      <p>Rules screen. An operator reviews. Geniffy carries only confirmed progress forward.</p>
+      <p>Discover government schemes, check your eligibility, organize documents and move forward with confidence.</p>
     </section>
     <section class="panel operator-session">
       <div class="section-heading">
