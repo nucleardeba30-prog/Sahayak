@@ -41,11 +41,40 @@ app.innerHTML = `
         <div><p class="eyebrow">OPERATOR SESSION</p><h2>Start or resume your work</h2></div>
       </div>
       <p class="muted">Each browser session has its own saved applications. Keep this browser data to resume later.</p>
+      <div class="session-state" id="operator-session-state">
+        <span class="session-state__indicator" id="operator-session-indicator" aria-hidden="true"></span>
+        <span id="operator-session-state-text">No active session</span>
+      </div>
       <div class="operator-session-form">
         <label>Operator name <input id="operator-name" type="text" maxlength="100" value="Operator" /></label>
-        <button id="start-operator" class="button" type="button">Start operator session</button>
+        <div class="operator-session-actions">
+          <button id="start-operator" class="button" type="button">Start new session</button>
+          <button id="resume-operator" class="button button--secondary" type="button">Resume previous session</button>
+        </div>
       </div>
       <p id="operator-session-status" class="muted" aria-live="polite"></p>
+    </section>
+    <section class="dashboard" aria-label="Sahayak dashboard">
+      <button class="dashboard-card" type="button" data-dashboard-action="scheme-discovery">
+        <span class="dashboard-card__icon" aria-hidden="true">01</span>
+        <span><strong>Scheme Discovery</strong><small>Explore government schemes for your profile.</small></span>
+        <span class="dashboard-card__arrow" aria-hidden="true">→</span>
+      </button>
+      <button class="dashboard-card" type="button" data-dashboard-action="eligibility-assessment">
+        <span class="dashboard-card__icon" aria-hidden="true">02</span>
+        <span><strong>Eligibility Assessment</strong><small>Check profile details against scheme rules.</small></span>
+        <span class="dashboard-card__arrow" aria-hidden="true">→</span>
+      </button>
+      <button class="dashboard-card" type="button" data-dashboard-action="document-verification">
+        <span class="dashboard-card__icon" aria-hidden="true">03</span>
+        <span><strong>Document Verification</strong><small>Review case documents and missing evidence.</small></span>
+        <span class="dashboard-card__arrow" aria-hidden="true">→</span>
+      </button>
+      <button class="dashboard-card" type="button" data-dashboard-action="saved-applications">
+        <span class="dashboard-card__icon" aria-hidden="true">04</span>
+        <span><strong>Saved Applications</strong><small>Resume your latest saved draft.</small></span>
+        <span class="dashboard-card__arrow" aria-hidden="true">→</span>
+      </button>
     </section>
     <section class="panel assistant-panel">
       <div id="assistant"></div>
@@ -141,7 +170,10 @@ const profileSaveStatus = document.querySelector("#profile-save-status");
 const profileCompleteness = document.querySelector("#profile-completeness");
 const operatorName = document.querySelector("#operator-name");
 const operatorSessionStatus = document.querySelector("#operator-session-status");
+const operatorSessionState = document.querySelector("#operator-session-state");
+const operatorSessionStateText = document.querySelector("#operator-session-state-text");
 const startOperatorButton = document.querySelector("#start-operator");
+const resumeOperatorButton = document.querySelector("#resume-operator");
 const memoryBriefing = document.querySelector("#memory-briefing");
 const memoryList = document.querySelector("#memory-list");
 const fallbackActions = document.querySelector("#memory-fallback-actions");
@@ -309,6 +341,11 @@ function setOperatorSessionStatus(message) {
     operatorSessionStatus.textContent = message;
 }
 
+function setOperatorSessionState(active, message) {
+    operatorSessionState.classList.toggle("session-state--active", active);
+    operatorSessionStateText.textContent = message;
+}
+
 async function saveProfileApplication(payload) {
     if (!operatorToken) {
       setProfileSaveStatus("Start an operator session before saving.", null);
@@ -385,11 +422,16 @@ async function loadLatestSavedApplication() {
 async function loadOperatorSession() {
     if (!operatorToken) {
       setOperatorSessionStatus("No operator session. Start one to save work.");
+      setOperatorSessionState(false, "No active session");
+      resumeOperatorButton.disabled = true;
       return;
     }
     try {
       const operator = await getCurrentOperator(operatorToken);
       setOperatorSessionStatus(`Session active for ${operator.display_name}.`);
+      setOperatorSessionState(true, `Active · ${operator.display_name}`);
+      operatorName.value = operator.display_name;
+      resumeOperatorButton.disabled = false;
       await loadLatestSavedApplication();
     } catch (error) {
       operatorToken = null;
@@ -397,8 +439,22 @@ async function loadOperatorSession() {
       localStorage.removeItem("sahayak_operator_token");
       localStorage.removeItem("sahayak_application_id");
       setOperatorSessionStatus("The saved session is invalid. Start a new one.");
+      setOperatorSessionState(false, "No active session");
+      resumeOperatorButton.disabled = true;
       showError(error);
     }
+}
+
+function initializeOperatorSession() {
+    if (!operatorToken) {
+      setOperatorSessionStatus("No operator session. Start one to save work.");
+      setOperatorSessionState(false, "No active session");
+      resumeOperatorButton.disabled = true;
+      return;
+    }
+    setOperatorSessionStatus("A previous session is available on this browser.");
+    setOperatorSessionState(false, "Previous session available");
+    resumeOperatorButton.disabled = false;
 }
 
 startOperatorButton.addEventListener("click", async () => {
@@ -415,6 +471,8 @@ startOperatorButton.addEventListener("click", async () => {
       activeApplicationId = null;
       localStorage.removeItem("sahayak_application_id");
       setOperatorSessionStatus(`Session active for ${operator.display_name}.`);
+      setOperatorSessionState(true, `Active · ${operator.display_name}`);
+      resumeOperatorButton.disabled = false;
       setProfileSaveStatus("No saved application yet.", null);
       renderProfileEditor();
     } catch (error) {
@@ -422,6 +480,39 @@ startOperatorButton.addEventListener("click", async () => {
     } finally {
     startOperatorButton.disabled = false;
   }
+});
+
+resumeOperatorButton.addEventListener("click", async () => {
+    resumeOperatorButton.disabled = true;
+    try {
+      await loadOperatorSession();
+    } finally {
+      resumeOperatorButton.disabled = !operatorToken;
+    }
+});
+
+document.querySelectorAll("[data-dashboard-action]").forEach((card) => {
+  card.addEventListener("click", async () => {
+    const action = card.dataset.dashboardAction;
+    if (action === "scheme-discovery") {
+      document.querySelector("#profile-wizard").scrollIntoView({ behavior: "smooth", block: "start" });
+      setStatus("Use the profile wizard to discover schemes that may fit.", "info");
+    } else if (action === "eligibility-assessment") {
+      document.querySelector("#profile-wizard").scrollIntoView({ behavior: "smooth", block: "start" });
+      setStatus("Complete the profile to assess eligibility conditions.", "info");
+    } else if (action === "document-verification") {
+      document.querySelector("#case-list").scrollIntoView({ behavior: "smooth", block: "start" });
+      setStatus("Select a synthetic case to review its documents.", "info");
+    } else if (action === "saved-applications") {
+      if (!operatorToken) {
+        setStatus("Start or resume an operator session to open saved applications.", "warning");
+        document.querySelector(".operator-session").scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      await loadLatestSavedApplication();
+      document.querySelector(".profile-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
 });
 
 async function openCase(caseId) {
@@ -573,4 +664,4 @@ renderAssistant(document.querySelector("#assistant"), {
   getProfile: () => latestProfilePayload,
 });
 refreshCases();
-loadOperatorSession();
+initializeOperatorSession();
